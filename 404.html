@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirecionando | Brubis Decor</title>
+</head>
+<body>
+    <script>
+        const siteBasePath = window.location.hostname.endsWith('.github.io')
+            ? '/brubisdecor/'
+            : '/';
+        const route = `/${window.location.pathname.slice(siteBasePath.length).replace(/^\/+|\/+$/g, '')}` || '/';
+        const query = new URLSearchParams(window.location.search);
+        query.set('route', route);
+        window.location.replace(`${siteBasePath}?${query.toString()}${window.location.hash}`);
+    </script>
+    <noscript>
+        <p>Ative o JavaScript para navegar no site. <a href="/">Voltar ao início</a></p>
+    </noscript>
+</body>
+</html>

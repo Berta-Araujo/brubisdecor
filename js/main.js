@@ -79,6 +79,78 @@ document.addEventListener('DOMContentLoaded', () => {
         reveals.forEach(element => revealOnScroll.observe(element));
     }
 
+    const siteBasePath = new URL(document.getElementById('site-base').href).pathname;
+    const sectionRoutes = new Map([
+        ['/', 'inicio'],
+        ['/sobre', 'secao1'],
+        ['/como-funciona', 'como-funciona'],
+        ['/portfolio', 'secao2'],
+        ['/depoimentos', 'secao3'],
+        ['/contato', 'secao4']
+    ]);
+
+    const routeFromPath = pathname => {
+        const localPath = pathname.startsWith(siteBasePath)
+            ? `/${pathname.slice(siteBasePath.length)}`
+            : pathname;
+        return localPath.replace(/\/+$/, '') || '/';
+    };
+
+    const pathForRoute = route => route === '/'
+        ? siteBasePath
+        : `${siteBasePath}${route.slice(1)}`;
+
+    const scrollToRoute = (route, updateHistory = false, behavior = 'smooth') => {
+        const destination = sectionRoutes.has(route) ? route : '/';
+        if (updateHistory) {
+            window.history.pushState(null, '', pathForRoute(destination));
+        }
+
+        const section = document.getElementById(sectionRoutes.get(destination));
+        if (destination === '/') {
+            window.scrollTo({ top: 0, behavior });
+        } else {
+            section.scrollIntoView({ behavior, block: 'start' });
+        }
+    };
+
+    const requestedRoute = new URLSearchParams(window.location.search).get('route');
+    if (requestedRoute) {
+        const destination = sectionRoutes.has(requestedRoute) ? requestedRoute : '/';
+        window.history.replaceState(null, '', pathForRoute(destination));
+        scrollToRoute(destination, false, 'auto');
+    } else {
+        const currentRoute = routeFromPath(window.location.pathname);
+        if (currentRoute !== '/') {
+            scrollToRoute(currentRoute, false, 'auto');
+        }
+    }
+
+    document.querySelectorAll('a[href]').forEach(link => {
+        if (link.hasAttribute('data-whatsapp-link')) {
+            return;
+        }
+
+        const url = new URL(link.href);
+        if (url.origin !== window.location.origin) {
+            return;
+        }
+
+        const route = routeFromPath(url.pathname);
+        if (!sectionRoutes.has(route)) {
+            return;
+        }
+
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            scrollToRoute(route, true);
+        });
+    });
+
+    window.addEventListener('popstate', () => {
+        scrollToRoute(routeFromPath(window.location.pathname), false, 'auto');
+    });
+
     const contactForm = document.getElementById('contact-form');
     const formFeedback = document.getElementById('form-feedback');
     let feedbackTimer;
@@ -87,8 +159,20 @@ document.addEventListener('DOMContentLoaded', () => {
         contactForm.addEventListener('submit', event => {
             event.preventDefault();
 
+            [document.getElementById('nome'), document.getElementById('whatsapp'),
+                document.getElementById('data-evento'), document.getElementById('local-evento'),
+                document.getElementById('mensagem')].forEach(field => {
+                field.value = field.value.trim();
+            });
+
+            if (!contactForm.reportValidity()) {
+                return;
+            }
+
             const nome = document.getElementById('nome').value.trim();
             const telefoneCliente = document.getElementById('whatsapp').value.trim();
+            const dataEvento = document.getElementById('data-evento').value.split('-').reverse().join('/');
+            const localEvento = document.getElementById('local-evento').value.trim();
             const mensagemCliente = document.getElementById('mensagem').value.trim();
             const telefoneDestino = "5518997720934";
 
@@ -97,6 +181,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 "",
                 `Nome: ${nome}`,
                 `WhatsApp: ${telefoneCliente}`,
+                `Data do Evento: ${dataEvento}`,
+                `Local do Evento: ${localEvento}`,
                 `Mensagem: ${mensagemCliente}`
             ].join("\n");
 
@@ -111,6 +197,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 6000);
 
             window.location.assign(whatsappUrl);
+        });
+
+        document.querySelectorAll('[data-whatsapp-link]').forEach(link => {
+            link.addEventListener('click', event => {
+                event.preventDefault();
+                scrollToRoute('/contato', true);
+                contactForm.scrollIntoView({
+                    behavior: reduceMotion ? 'auto' : 'smooth',
+                    block: 'center'
+                });
+
+                const nextField = contactForm.querySelector(':invalid') ||
+                    contactForm.querySelector('button[type="submit"]');
+                nextField.focus({ preventScroll: true });
+
+                formFeedback.classList.remove('d-none');
+                formFeedback.textContent = 'Para continuar no WhatsApp, preencha todos os campos obrigatórios e clique em Enviar Mensagem.';
+                window.clearTimeout(feedbackTimer);
+                feedbackTimer = window.setTimeout(() => {
+                    formFeedback.classList.add('d-none');
+                }, 6000);
+            });
         });
     }
 
@@ -314,13 +422,3 @@ document.addEventListener('DOMContentLoaded', () => {
         updateCarouselControls();
     }
 });
-document.addEventListener("DOMContentLoaded", function() {
-    // CONFIGURAÇÃO: Coloque seu número com código do país (55) + DDD + Número (apenas números)
-    const telefone = "5518997720934";
-    
-    document.querySelectorAll("[data-whatsapp-link]").forEach(link => {
-        const mensagem = link.dataset.whatsappMessage || "Olá! Vim pelo site e gostaria de mais informações.";
-        const url = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
-        link.setAttribute("href", url);
-    });
-  });
