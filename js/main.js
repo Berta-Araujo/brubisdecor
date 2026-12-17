@@ -103,14 +103,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const whatsappUrl = `https://wa.me/${telefoneDestino}?text=${encodeURIComponent(mensagem)}`;
 
             formFeedback.classList.remove('d-none');
-            formFeedback.textContent = "Abrindo o WhatsApp para enviar sua mensagem...";
-            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-            contactForm.reset();
+            formFeedback.textContent = "Abrindo o WhatsApp. Confira a mensagem e toque em Enviar por lá.";
 
             window.clearTimeout(feedbackTimer);
             feedbackTimer = window.setTimeout(() => {
                 formFeedback.classList.add('d-none');
             }, 6000);
+
+            window.location.assign(whatsappUrl);
         });
     }
 
