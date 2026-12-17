@@ -1,0 +1,6 @@
+Os arquivos originais fornecidos pela marca estao em `../../logos/`:
+
+- `logo.png`: logotipo usado no cabecalho e no rodape.
+- `elemento.png`: elemento grafico usado na secao inicial.
+
+As imagens sao referenciadas diretamente para preservar os arquivos originais.

@@ -1,0 +1,3 @@
+Fraunces, Cormorant SC e Poppins sao carregadas do Google Fonts
+diretamente em index.html. Fraunces usa peso 800 nos destaques para um visual
+mais encorpado. Nao e necessario colocar arquivos locais nesta pasta.
