@@ -86,7 +86,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (contactForm && formFeedback) {
         contactForm.addEventListener('submit', event => {
             event.preventDefault();
+
+            const nome = document.getElementById('nome').value.trim();
+            const telefoneCliente = document.getElementById('whatsapp').value.trim();
+            const mensagemCliente = document.getElementById('mensagem').value.trim();
+            const telefoneDestino = "5518997720934";
+
+            const mensagem = [
+                "Olá! Vim pelo site da Brubis Decor.",
+                "",
+                `Nome: ${nome}`,
+                `WhatsApp: ${telefoneCliente}`,
+                `Mensagem: ${mensagemCliente}`
+            ].join("\n");
+
+            const whatsappUrl = `https://wa.me/${telefoneDestino}?text=${encodeURIComponent(mensagem)}`;
+
             formFeedback.classList.remove('d-none');
+            formFeedback.textContent = "Abrindo o WhatsApp para enviar sua mensagem...";
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
             contactForm.reset();
 
             window.clearTimeout(feedbackTimer);
