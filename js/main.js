@@ -238,7 +238,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 'WhatsApp Image 2026-12-15 at 16.53.35.jpeg',
                 'WhatsApp Image 2026-12-15 at 16.53.36.jpeg',
                 'WhatsApp Image 2026-12-15 at 16.53.36 (1).jpeg',
-                'WhatsApp Image 2026-12-15 at 16.53.36 (2).jpeg',
+                'WhatsApp Image 2026-12-15 at 16.53.36 (2).jpeg'
+            ] },
+            { title: 'Volta ao Sol', photos: [
                 'WhatsApp Image 2026-12-15 at 16.54.04.jpeg',
                 'WhatsApp Image 2026-12-15 at 16.54.04 (1).jpeg',
                 'WhatsApp Image 2026-12-15 at 16.54.05.jpeg',
